@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Bussines — AI, Tech & Online Earning</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --gold:#B8760A;--gold-l:#D4920C;--gold-d:#8A5808;
+  --bg:#F8F7F4;--bg2:#F0EEE8;--bg3:#E8E5DC;
+  --card:#FFFFFF;--text:#181818;--muted:#686878;--muted2:#A0A0B0;
+  --border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.13);
+  --shadow:0 2px 20px rgba(0,0,0,0.06);--shadow2:0 8px 40px rgba(0,0,0,0.09);
+  --admin:#1A1A2E;--admin2:#16213E;--admin3:#0F3460;
+  --red:#dc2626;--green:#16a34a;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;overflow-x:hidden;line-height:1.65;}
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:4px;}
+
+/* ═══ LOGIN SCREEN ═══ */
+#loginScreen{position:fixed;inset:0;background:var(--admin);z-index:20000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1rem;padding:2rem;}
+#loginScreen h2{font-family:'Syne',sans-serif;color:#fff;font-size:1.4rem;font-weight:800;}
+#loginScreen p{color:rgba(255,255,255,.5);font-size:.85rem;text-align:center;}
+.login-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:2rem;width:100%;max-width:360px;display:flex;flex-direction:column;gap:.8rem;}
+.login-box input{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:9px;padding:.7rem 1rem;color:#fff;font-size:.9rem;outline:none;font-family:'DM Sans',sans-serif;width:100%;}
+.login-box input::placeholder{color:rgba(255,255,255,.35);}
+.login-box input:focus{border-color:var(--gold);}
+#loginBtn{background:var(--gold);color:#fff;border:none;padding:.75rem;border-radius:9px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;width:100%;}
+#loginBtn:hover{background:var(--gold-d);}
+#loginErr{color:#f87171;font-size:.8rem;text-align:center;display:none;}
+#loginLoading{color:rgba(255,255,255,.5);font-size:.8rem;text-align:center;display:none;}
+.login-skip{color:rgba(255,255,255,.3);font-size:.78rem;cursor:pointer;text-align:center;margin-top:.3rem;transition:color .2s;}
+.login-skip:hover{color:rgba(255,255,255,.6);}
+
+/* ═══ ADMIN BUTTON ═══ */
+#adminBtn{position:fixed;bottom:1.5rem;left:1.5rem;z-index:9999;background:var(--admin);color:#fff;border:none;padding:.6rem 1.1rem;border-radius:10px;font-size:.8rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:none;align-items:center;gap:.4rem;box-shadow:0 4px 20px rgba(0,0,0,0.2);transition:all .2s;}
+#adminBtn:hover{background:var(--admin3);}
+#logoutBtn{position:fixed;bottom:1.5rem;left:10rem;z-index:9999;background:var(--red);color:#fff;border:none;padding:.6rem 1rem;border-radius:10px;font-size:.8rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;display:none;box-shadow:0 4px 20px rgba(0,0,0,0.2);}
+
+/* ═══ ADMIN PANEL ═══ */
+#adminOverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:10000;backdrop-filter:blur(4px);align-items:center;justify-content:center;}
+#adminOverlay.open{display:flex;}
+.admin-panel{background:#fff;border-radius:18px;width:92%;max-width:860px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.admin-head{background:var(--admin);padding:1.2rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.admin-head h2{color:#fff;font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;}
+.admin-head span{color:rgba(255,255,255,.45);font-size:.76rem;}
+.admin-close{background:rgba(255,255,255,.1);border:none;color:#fff;width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.admin-close:hover{background:rgba(255,255,255,.2);}
+.admin-tabs{display:flex;border-bottom:1px solid var(--border);background:#fafafa;overflow-x:auto;flex-shrink:0;}
+.atab{padding:.65rem 1rem;font-size:.79rem;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:all .2s;font-family:'DM Sans',sans-serif;background:none;border-left:none;border-right:none;border-top:none;}
+.atab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.atab:hover{color:var(--gold);}
+.admin-body{padding:1.3rem;overflow-y:auto;flex:1;}
+.admin-section{display:none;}
+.admin-section.active{display:block;}
+.a-tip{background:rgba(184,118,10,.07);border:1px solid rgba(184,118,10,.18);border-radius:8px;padding:.65rem .9rem;font-size:.76rem;color:var(--gold-d);margin-bottom:1rem;line-height:1.5;}
+.a-stitle{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;margin-bottom:.85rem;}
+.a-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.a-group{margin-bottom:.9rem;}
+.a-label{font-size:.76rem;font-weight:600;color:var(--muted);margin-bottom:.3rem;display:block;}
+.a-input{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;padding:.6rem .88rem;color:var(--text);font-size:.84rem;outline:none;font-family:'DM Sans',sans-serif;transition:border-color .2s;}
+.a-input:focus{border-color:var(--gold);}
+.a-input::placeholder{color:var(--muted2);}
+textarea.a-input{resize:vertical;min-height:72px;}
+select.a-input{cursor:pointer;}
+.a-btn{background:var(--gold);color:#fff;border:none;padding:.62rem 1.3rem;border-radius:8px;font-size:.84rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;display:flex;align-items:center;gap:.4rem;}
+.a-btn:hover{background:var(--gold-d);}
+.a-btn:disabled{opacity:.5;cursor:not-allowed;}
+.a-divider{height:1px;background:var(--border);margin:1rem 0;}
+.items-list{display:flex;flex-direction:column;gap:.55rem;margin-top:.8rem;}
+.item-row{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:.7rem .95rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.item-info{flex:1;min-width:0;}
+.item-title{font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.item-sub{font-size:.71rem;color:var(--muted);margin-top:.08rem;}
+.del-btn{background:var(--red);color:#fff;border:none;padding:.28rem .65rem;border-radius:6px;font-size:.71rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;flex-shrink:0;transition:all .2s;}
+.del-btn:hover{background:#b91c1c;}
+.empty-msg{color:var(--muted2);font-size:.78rem;padding:.4rem 0;}
+.saving-indicator{font-size:.75rem;color:var(--green);margin-left:.5rem;display:none;}
+
+/* ═══ NAV ═══ */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(248,247,244,0.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:0 6%;}
+.nav-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:64px;}
+.logo{font-family:'Syne',sans-serif;font-size:1.45rem;font-weight:800;color:var(--gold);text-decoration:none;letter-spacing:-.3px;}
+.logo span{color:var(--text);}
+.nav-links{display:flex;gap:1.6rem;list-style:none;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.83rem;font-weight:500;transition:color .2s;}
+.nav-links a:hover{color:var(--gold);}
+.nav-right{display:flex;align-items:center;gap:.7rem;}
+.lang-btn{background:transparent;border:1px solid var(--border2);color:var(--muted);padding:.27rem .68rem;border-radius:6px;font-size:.75rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.lang-btn.active,.lang-btn:hover{border-color:var(--gold);color:var(--gold);background:rgba(184,118,10,.06);}
+.nav-cta{background:var(--gold);color:#fff;border:none;padding:.42rem 1.1rem;border-radius:8px;font-size:.83rem;font-weight:600;font-family:'DM Sans',sans-serif;text-decoration:none;transition:all .2s;}
+.nav-cta:hover{background:var(--gold-d);}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:3px;}
+.hamburger span{width:21px;height:2px;background:var(--text);border-radius:2px;}
+.mob-menu{display:none;position:fixed;top:64px;left:0;right:0;background:rgba(248,247,244,.97);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:1rem 6%;z-index:999;flex-direction:column;gap:.6rem;}
+.mob-menu.open{display:flex;}
+.mob-menu a{color:var(--muted);text-decoration:none;font-size:.92rem;padding:.36rem 0;border-bottom:1px solid var(--border);transition:color .2s;}
+.mob-menu a:hover{color:var(--gold);}
+
+/* ═══ TICKER ═══ */
+.ticker-bar{background:var(--gold);margin-top:64px;padding:.5rem 0;overflow:hidden;}
+.ticker-track{display:flex;gap:4rem;animation:scrolltick 38s linear infinite;white-space:nowrap;}
+.t-item{font-size:.76rem;color:#fff;flex-shrink:0;font-weight:500;}
+.t-item strong{font-weight:700;opacity:.88;}
+@keyframes scrolltick{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+/* ═══ HERO ═══ */
+.hero{min-height:100vh;display:flex;align-items:center;padding:80px 6% 60px;position:relative;overflow:hidden;}
+.hero-canvas{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.bg-shape{position:absolute;opacity:0;transition:opacity 2.2s ease;}
+.bg-shape.on{opacity:.055;}
+.hero-wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1.1fr 1fr;gap:4rem;align-items:center;position:relative;z-index:2;width:100%;}
+.badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(184,118,10,.08);border:1px solid rgba(184,118,10,.2);border-radius:50px;padding:.34rem .88rem;font-size:.76rem;color:var(--gold);margin-bottom:1.2rem;font-weight:600;}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(2rem,4.5vw,3.6rem);font-weight:800;line-height:1.08;margin-bottom:1rem;letter-spacing:-1.2px;}
+.hero h1 .g{color:var(--gold);}
+.hero-p{font-size:.97rem;color:var(--muted);max-width:440px;line-height:1.82;margin-bottom:1.8rem;}
+.hero-p strong{color:var(--text);font-weight:500;}
+.btns{display:flex;gap:.7rem;flex-wrap:wrap;margin-bottom:2.2rem;}
+.btn-g{background:var(--gold);color:#fff;border:none;padding:.7rem 1.5rem;border-radius:9px;font-size:.87rem;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s;}
+.btn-g:hover{background:var(--gold-d);transform:translateY(-2px);box-shadow:0 6px 20px rgba(184,118,10,.25);}
+.btn-o{background:transparent;color:var(--text);border:1.5px solid var(--border2);padding:.7rem 1.5rem;border-radius:9px;font-size:.87rem;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;transition:all .2s;}
+.btn-o:hover{border-color:var(--gold);color:var(--gold);}
+.stats{display:flex;gap:2.2rem;flex-wrap:wrap;}
+.stat-n{font-family:'Syne',sans-serif;font-size:1.55rem;font-weight:800;color:var(--gold);}
+.stat-l{font-size:.72rem;color:var(--muted);margin-top:.06rem;}
+.info-box{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.7rem;box-shadow:var(--shadow2);}
+.ib-tag{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:.4rem;}
+.ib-title{font-family:'Syne',sans-serif;font-size:.98rem;font-weight:700;margin-bottom:.32rem;}
+.ib-desc{font-size:.79rem;color:var(--muted);line-height:1.6;margin-bottom:1rem;}
+.ib-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;}
+.ib-mini{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:.8rem;}
+.ib-mini-i{font-size:1.2rem;margin-bottom:.25rem;}
+.ib-mini-t{font-size:.77rem;font-weight:600;margin-bottom:.1rem;}
+.ib-mini-d{font-size:.69rem;color:var(--muted);}
+
+/* ═══ SECTIONS ═══ */
+section{padding:70px 6%;}
+.si{max-width:1180px;margin:0 auto;}
+.stag{font-size:.68rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--gold);margin-bottom:.44rem;}
+.stitle{font-family:'Syne',sans-serif;font-size:clamp(1.45rem,3vw,2.15rem);font-weight:800;margin-bottom:.6rem;letter-spacing:-.4px;}
+.stitle em{font-style:normal;color:var(--gold);}
+.ssub{color:var(--muted);font-size:.89rem;max-width:480px;line-height:1.78;margin-bottom:1.9rem;}
+.divider{height:1px;background:var(--border);margin:0 6%;}
+.alt{background:var(--bg2);}
+
+/* ═══ CONTENT GRIDS ═══ */
+.content-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:1.3rem;margin-top:1rem;}
+
+/* COMING SOON */
+.cs-banner{background:var(--card);border:2px dashed var(--border2);border-radius:14px;padding:2.8rem 2rem;text-align:center;margin-top:1rem;box-shadow:var(--shadow);}
+.cs-icon{font-size:2.2rem;margin-bottom:.55rem;}
+.cs-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;color:var(--muted);margin-bottom:.28rem;}
+.cs-desc{font-size:.8rem;color:var(--muted2);line-height:1.6;}
+.cs-btn{display:inline-flex;align-items:center;gap:.4rem;margin-top:1rem;background:var(--gold);color:#fff;padding:.55rem 1.3rem;border-radius:8px;font-size:.82rem;font-weight:600;text-decoration:none;transition:all .2s;}
+.cs-btn:hover{background:var(--gold-d);}
+
+/* BLOG CARDS */
+.blog-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:all .3s;text-decoration:none;color:inherit;display:block;box-shadow:var(--shadow);}
+.blog-card:hover{transform:translateY(-4px);border-color:rgba(184,118,10,.25);box-shadow:var(--shadow2);}
+.blog-cover{height:150px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;position:relative;}
+.blog-cover.ai{background:linear-gradient(135deg,#0D1F35,#1A3A5C);}
+.blog-cover.tech{background:linear-gradient(135deg,#0D2010,#1A4020);}
+.blog-cover.earn{background:linear-gradient(135deg,#2A1A05,#4A3010);}
+.blog-cat-badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);color:var(--gold);font-size:.66rem;font-weight:700;padding:.22rem .55rem;border-radius:5px;letter-spacing:.5px;text-transform:uppercase;}
+.blog-body{padding:1.1rem;}
+.blog-title{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;margin-bottom:.3rem;line-height:1.4;}
+.blog-desc{font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:.7rem;}
+.blog-meta{display:flex;align-items:center;justify-content:space-between;font-size:.71rem;color:var(--muted2);}
+.read-more{color:var(--gold);font-weight:600;}
+
+/* VIDEO CARDS */
+.video-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:all .3s;cursor:pointer;box-shadow:var(--shadow);}
+.video-card:hover{transform:translateY(-4px);border-color:rgba(184,118,10,.25);box-shadow:var(--shadow2);}
+.video-thumb{height:155px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:linear-gradient(135deg,#0D0D1F,#1A1A3A);}
+.video-thumb img{width:100%;height:100%;object-fit:cover;position:absolute;top:0;left:0;}
+.play-btn{width:48px;height:48px;border-radius:50%;background:rgba(184,118,10,.92);display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:transform .2s;color:#fff;position:relative;z-index:2;}
+.video-card:hover .play-btn{transform:scale(1.1);}
+.vid-dur{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.75);color:#fff;font-size:.68rem;padding:.18rem .45rem;border-radius:4px;z-index:2;}
+.video-body{padding:1rem;}
+.video-title{font-family:'Syne',sans-serif;font-size:.87rem;font-weight:700;margin-bottom:.25rem;line-height:1.4;}
+.video-meta{font-size:.73rem;color:var(--muted);}
+
+/* EBOOK CARDS */
+.ebook-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:all .3s;box-shadow:var(--shadow);}
+.ebook-card:hover{transform:translateY(-4px);border-color:rgba(184,118,10,.25);box-shadow:var(--shadow2);}
+.ebook-cover{height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;position:relative;}
+.ebook-cover.ec1{background:linear-gradient(160deg,#0A1628,#1A2E4A);}
+.ebook-cover.ec2{background:linear-gradient(160deg,#0A1A0A,#1A3A1A);}
+.ebook-cover.ec3{background:linear-gradient(160deg,#1A0A0A,#3A1515);}
+.ebook-cover.ec4{background:linear-gradient(160deg,#1A1A0A,#352A0A);}
+.ebook-icon{font-size:2.5rem;}
+.ebook-cover-title{font-family:'Syne',sans-serif;font-size:.78rem;font-weight:700;text-align:center;padding:0 .8rem;line-height:1.3;color:#fff;}
+.ebook-new{position:absolute;top:8px;right:8px;background:var(--gold);color:#fff;font-size:.62rem;font-weight:700;padding:.18rem .5rem;border-radius:4px;}
+.ebook-body{padding:1rem;}
+.ebook-title{font-family:'Syne',sans-serif;font-size:.86rem;font-weight:700;margin-bottom:.25rem;}
+.ebook-desc{font-size:.76rem;color:var(--muted);line-height:1.55;margin-bottom:.75rem;}
+.ebook-footer{display:flex;align-items:center;justify-content:space-between;}
+.ebook-price{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--gold);}
+.ebook-old{font-size:.72rem;color:var(--muted2);text-decoration:line-through;margin-left:.25rem;font-weight:400;}
+.buy-btn{background:var(--gold);color:#fff;border:none;padding:.38rem .85rem;border-radius:7px;font-size:.76rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;transition:all .2s;display:inline-block;}
+.buy-btn:hover{background:var(--gold-d);}
+
+/* AFFILIATE */
+.aff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:1.3rem;margin-top:1rem;}
+.aff-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.3rem;transition:all .3s;box-shadow:var(--shadow);}
+.aff-card:hover{transform:translateY(-4px);border-color:rgba(184,118,10,.25);box-shadow:var(--shadow2);}
+.aff-head{display:flex;align-items:center;gap:.8rem;margin-bottom:.8rem;}
+.aff-logo{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;background:rgba(184,118,10,.1);}
+.aff-name{font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;}
+.aff-cat{font-size:.7rem;color:var(--muted);}
+.aff-desc{font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:.9rem;}
+.aff-foot{display:flex;align-items:center;justify-content:space-between;}
+.commission{background:rgba(22,163,74,.1);color:var(--green);font-size:.73rem;font-weight:700;padding:.22rem .6rem;border-radius:6px;}
+.aff-link{background:transparent;border:1px solid var(--border2);color:var(--text);padding:.33rem .85rem;border-radius:7px;font-size:.76rem;cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:none;transition:all .2s;}
+.aff-link:hover{border-color:var(--gold);color:var(--gold);}
+
+/* NEWSLETTER */
+.nl-wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:3rem;align-items:start;}
+.nl-list{display:flex;flex-direction:column;gap:.85rem;}
+.nl-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem;display:flex;gap:.85rem;text-decoration:none;color:inherit;transition:all .3s;box-shadow:var(--shadow);}
+.nl-card:hover{border-color:rgba(184,118,10,.28);transform:translateX(4px);}
+.nl-card.feat{border-color:rgba(184,118,10,.22);background:rgba(184,118,10,.022);}
+.nl-num{width:38px;height:38px;border-radius:9px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.76rem;font-weight:800;color:#fff;flex-shrink:0;}
+.nl-body h4{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;margin-bottom:.26rem;line-height:1.4;}
+.nl-body p{font-size:.76rem;color:var(--muted);line-height:1.5;}
+.nl-tags{display:flex;gap:.35rem;margin-top:.4rem;flex-wrap:wrap;}
+.nl-tag{font-size:.65rem;background:rgba(42,90,142,.08);color:#2A5A8E;padding:.1rem .42rem;border-radius:4px;font-weight:500;}
+.nl-tag.g{background:rgba(184,118,10,.08);color:var(--gold);}
+.sub-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:1.65rem;position:sticky;top:76px;box-shadow:var(--shadow2);}
+.sub-h{font-family:'Syne',sans-serif;font-size:1.08rem;font-weight:800;margin-bottom:.36rem;}
+.sub-d{font-size:.79rem;color:var(--muted);margin-bottom:1.15rem;line-height:1.6;}
+.sub-btn{width:100%;background:var(--gold);color:#fff;border:none;padding:.73rem;border-radius:8px;font-size:.87rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;text-decoration:none;display:block;text-align:center;}
+.sub-btn:hover{background:var(--gold-d);}
+.perks{margin-top:.85rem;display:flex;flex-direction:column;gap:.3rem;}
+.perk{font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:.36rem;}
+.perk::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0;}
+.sub-stk{display:block;text-align:center;margin-top:.85rem;font-size:.75rem;color:var(--muted);text-decoration:none;transition:color .2s;}
+.sub-stk:hover{color:var(--gold);}
+
+/* PLATFORMS */
+.plat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:1rem;}
+.plat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.3rem;text-align:center;text-decoration:none;color:inherit;transition:all .3s;display:block;box-shadow:var(--shadow);}
+.plat:hover{transform:translateY(-3px);border-color:rgba(184,118,10,.26);box-shadow:var(--shadow2);}
+.plat-i{font-size:1.85rem;margin-bottom:.42rem;}
+.plat-n{font-family:'Syne',sans-serif;font-size:.82rem;font-weight:700;margin-bottom:.1rem;}
+.plat-d{font-size:.7rem;color:var(--muted);}
+
+/* ABOUT */
+.about-wrap{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;}
+.about-text p{color:var(--muted);font-size:.88rem;line-height:1.8;margin-bottom:.88rem;}
+.about-text p strong{color:var(--text);font-weight:500;}
+.lpills{display:flex;flex-wrap:wrap;gap:.42rem;margin-top:1rem;}
+.lpill{background:rgba(184,118,10,.07);border:1px solid rgba(184,118,10,.17);color:var(--gold);font-size:.7rem;font-weight:600;padding:.24rem .68rem;border-radius:50px;}
+.feats{display:flex;flex-direction:column;gap:.82rem;}
+.feat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;display:flex;gap:.82rem;align-items:flex-start;box-shadow:var(--shadow);}
+.feat-i{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.92rem;flex-shrink:0;}
+.fi-g{background:rgba(184,118,10,.09);}
+.fi-b{background:rgba(42,90,142,.09);}
+.fi-gr{background:rgba(26,138,74,.09);}
+.fi-r{background:rgba(180,40,40,.09);}
+.feat-t h4{font-family:'Syne',sans-serif;font-size:.83rem;font-weight:700;margin-bottom:.13rem;}
+.feat-t p{font-size:.75rem;color:var(--muted);line-height:1.5;}
+
+/* CONTACT */
+.contact-wrap{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:start;}
+.ci-text p{color:var(--muted);font-size:.87rem;line-height:1.72;margin-bottom:1.3rem;}
+.ci-list{display:flex;flex-direction:column;gap:.65rem;}
+.ci-item{display:flex;align-items:center;gap:.68rem;font-size:.82rem;color:var(--muted);}
+.ci-icon{width:32px;height:32px;border-radius:8px;background:rgba(184,118,10,.08);display:flex;align-items:center;justify-content:center;font-size:.84rem;flex-shrink:0;}
+.cform{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:1.65rem;box-shadow:var(--shadow2);}
+.fg-f{margin-bottom:.82rem;}
+.fl{font-size:.76rem;font-weight:500;color:var(--muted);margin-bottom:.3rem;display:block;}
+.fi{width:100%;background:var(--bg2);border:1.5px solid var(--border);border-radius:8px;padding:.62rem .92rem;color:var(--text);font-size:.85rem;outline:none;font-family:'DM Sans',sans-serif;transition:border-color .2s;}
+.fi:focus{border-color:var(--gold);}
+.fi::placeholder{color:var(--muted2);}
+textarea.fi{resize:vertical;min-height:92px;}
+.fsub{width:100%;background:var(--gold);color:#fff;border:none;padding:.76rem;border-radius:8px;font-size:.87rem;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;margin-top:.22rem;}
+.fsub:hover{background:var(--gold-d);}
+
+/* FOOTER */
+footer{background:#141414;color:#fff;padding:2.8rem 6% 1.4rem;}
+.footer-inner{max-width:1180px;margin:0 auto;}
+.fg-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2rem;}
+.f-logo{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--gold);display:block;margin-bottom:.7rem;text-decoration:none;}
+.f-brand p{font-size:.78rem;color:rgba(255,255,255,.4);line-height:1.72;max-width:240px;}
+.f-col h4{font-family:'Syne',sans-serif;font-size:.79rem;font-weight:700;margin-bottom:.82rem;color:rgba(255,255,255,.85);}
+.f-col ul{list-style:none;display:flex;flex-direction:column;gap:.4rem;}
+.f-col a{color:rgba(255,255,255,.38);text-decoration:none;font-size:.77rem;transition:color .2s;}
+.f-col a:hover{color:var(--gold);}
+.f-bottom{display:flex;align-items:center;justify-content:space-between;padding-top:1.4rem;border-top:1px solid rgba(255,255,255,.06);}
+.f-bottom p{color:rgba(255,255,255,.28);font-size:.72rem;}
+.socials{display:flex;gap:.45rem;}
+.soc{width:30px;height:30px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.38);font-size:.75rem;text-decoration:none;transition:all .2s;}
+.soc:hover{background:rgba(184,118,10,.18);border-color:rgba(184,118,10,.35);color:var(--gold);}
+
+/* NOTIF */
+.notif{position:fixed;bottom:1.8rem;right:1.8rem;background:var(--card);border:1px solid rgba(22,163,74,.2);border-radius:12px;padding:.8rem 1.1rem;display:flex;align-items:center;gap:.55rem;transform:translateY(80px);opacity:0;transition:all .32s;z-index:9999;max-width:300px;box-shadow:var(--shadow2);}
+.notif.show{transform:translateY(0);opacity:1;}
+.notif span{font-size:.8rem;line-height:1.4;color:var(--text);}
+.notif.error{border-color:rgba(220,38,38,.2);}
+
+.fade-up{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s ease;}
+.fade-up.on{opacity:1;transform:translateY(0);}
+.ur{display:none;direction:rtl;text-align:right;}
+body.urdu .ur{display:block;}
+body.urdu .en{display:none;}
+.loading-spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+@media(max-width:900px){
+  .hero-wrap,.about-wrap,.nl-wrap,.contact-wrap,.fg-grid{grid-template-columns:1fr;}
+  .info-box{display:none;}
+  nav .nav-links{display:none;}
+  .hamburger{display:flex;}
+  .fg-grid{grid-template-columns:1fr 1fr;}
+  .a-row{grid-template-columns:1fr;}
+}
+@media(max-width:560px){
+  .fg-grid{grid-template-columns:1fr;}
+  .stats{gap:1.1rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div style="font-size:2.5rem;">🔐</div>
+  <h2>Bussines Admin</h2>
+  <p>Login with your admin email to manage the website.<br>Visitors can browse without logging in.</p>
+  <div class="login-box">
+    <input type="email" id="loginEmail" placeholder="Admin email address" onkeydown="if(event.key==='Enter')document.getElementById('loginPw').focus()"/>
+    <input type="password" id="loginPw" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <button id="loginBtn" onclick="doLogin()">Login as Admin</button>
+    <div id="loginErr">❌ Wrong email or password. Try again.</div>
+    <div id="loginLoading">⏳ Logging in...</div>
+  </div>
+  <div class="login-skip" onclick="skipLogin()">Continue as visitor (browse only) →</div>
+</div>
+
+<!-- ADMIN BUTTON -->
+<button id="adminBtn" onclick="openAdmin()">⚙️ Manage Website</button>
+<button id="logoutBtn" onclick="doLogout()">🚪 Logout</button>
+
+<!-- ADMIN PANEL -->
+<div id="adminOverlay">
+  <div class="admin-panel">
+    <div class="admin-head">
+      <div>
+        <h2>⚙️ Bussines — Website Manager</h2>
+        <span>Add, edit or remove content. All changes save to database instantly.</span>
+      </div>
+      <button class="admin-close" onclick="closeAdmin()">✕</button>
+    </div>
+    <div class="admin-tabs">
+      <button class="atab active" onclick="showTab('blog',this)">📝 Blog</button>
+      <button class="atab" onclick="showTab('videos',this)">🎥 Videos</button>
+      <button class="atab" onclick="showTab('ebooks',this)">📚 eBooks</button>
+      <button class="atab" onclick="showTab('affiliate',this)">🔗 Affiliate</button>
+      <button class="atab" onclick="showTab('newsletter',this)">📰 Newsletter</button>
+      <button class="atab" onclick="showTab('messages',this)">✉️ Messages</button>
+    </div>
+    <div class="admin-body">
+
+      <!-- BLOG -->
+      <div class="admin-section active" id="tab-blog">
+        <div class="a-tip">📝 Add articles here. They appear instantly. "Coming Soon" disappears automatically when you add your first article.</div>
+        <div class="a-stitle">Add New Article</div>
+        <div class="a-row">
+          <div class="a-group"><label class="a-label">Title *</label><input class="a-input" id="b-title" placeholder="Article title"/></div>
+          <div class="a-group"><label class="a-label">Category *</label>
+            <select class="a-input" id="b-cat">
+              <option value="ai">🤖 AI</option>
+              <option value="tech">💻 Tech</option>
+              <option value="earn">💰 Earn Online</option>
+            </select>
+          </div>
+        </div>
+        <div class="a-group"><label class="a-label">Description *</label><textarea class="a-input" id="b-desc" placeholder="Short description..."></textarea></div>
+        <div class="a-row">
+          <div class="a-group"><label class="a-label">Article Link *</label><input class="a-input" id="b-link" placeholder="https://..."/></div>
+          <div class="a-group"><label class="a-label">Read Time</label><input class="a-input" id="b-time" placeholder="5 min read"/></div>
+        </div>
+        <button class="a-btn" id="b-save-btn" onclick="addBlog()">+ Add Article</button>
+        <div class="a-divider"></div>
+        <div class="a-stitle">Your Articles (<span id="blog-count">0</span>)</div>
+        <div class="items-list" id="blog-items"></div>
+      </div>
+
+      <!-- VIDEOS -->
+      <div class="admin-section" id="tab-videos">
+        <div class="a-tip">🎬 Paste YouTube links. Video thumbnails load automatically. "Coming Soon" disappears when you add first video.</div>
+        <div class="a-stitle">Add New Video</div>
+        <div class="a-group"><label class="a-label">Video Title *</label><input class="a-input" id="v-title" placeholder="Video title"/></div>
+        <div class="a-group"><label class="a-label">YouTube Link *</label><input class="a-input" id="v-link" placeholder="https://www.youtube.com/watch?v=..."/></div>
+        <div class="a-row">
+          <div class="a-group"><label class="a-label">Duration</label><input class="a-input" id="v-dur" placeholder="8:24"/></div>
+          <div class="a-group"><label class="a-label">Language / Topic</label><input class="a-input" id="v-lang" placeholder="Urdu • AI Tutorial"/></div>
+        </div>
+        <button class="a-btn" id="v-save-btn" onclick="addVideo()">+ Add Video</button>
+        <div class="a-divider"></div>
+        <div class="a-stitle">Your Videos (<span id="video-count">0</span>)</div>
+        <div class="items-list" id="video-items"></div>
+      </div>
+
+      <!-- EBOOKS -->
+      <div class="admin-section" id="tab-ebooks">
+        <div class="a-tip">📚 Add eBook details and Gumroad link. "Coming Soon" disappears when you add first eBook.</div>
+        <div class="a-stitle">Add New eBook</div>
+        <div class="a-group"><label class="a-label">eBook Title *</label><input class="a-input" id="e-title" placeholder="eBook title"/></div>
+        <div class="a-group"><label class="a-label">Description *</label><textarea class="a-input" id="e-desc" placeholder="What will readers learn?"></textarea></div>
+        <div class="a-row">
+          <div class="a-group"><label class="a-label">Price *</label><input class="a-input" id="e-price" placeholder="$12"/></div>
+          <div class="a-group"><label class="a-label">Original Price</label><input class="a-input" id="e-old" placeholder="$25"/></div>
+        </div>
+        <div class="a-group"><label class="a-label">Gumroad Buy Link *</label><input class="a-input" id="e-link" placeholder="https://entrepreneurial084.gumroad.com/l/..."/></div>
+        <div class="a-group"><label class="a-label">Icon (emoji)</label><input class="a-input" id="e-icon" placeholder="🤖"/></div>
+        <button class="a-btn" id="e-save-btn" onclick="addEbook()">+ Add eBook</button>
+        <div class="a-divider"></div>
+        <div class="a-stitle">Your eBooks (<span id="ebook-count">0</span>)</div>
+        <div class="items-list" id="ebook-items"></div>
+      </div>
+
+      <!-- AFFILIATE -->
+      <div class="admin-section" id="tab-affiliate">
+        <div class="a-tip">🔗 Add affiliate partners. Affiliate section appears when you add at least one partner.</div>
+        <div class="a-stitle">Add Affiliate Partner</div>
+        <div class="a-row">
+          <div class="a-group"><label class="a-label">Platform Name *</label><input class="a-input" id="af-name" placeholder="ClickBank"/></div>
+          <div class="a-group"><label class="a-label">Category</label><input class="a-input" id="af-cat" placeholder="Digital Products"/></div>
+        </div>
+        <div class="a-group"><label class="a-label">Description *</label><textarea class="a-input" id="af-desc" placeholder="Short description..."></textarea></div>
+        <div class="a-row">
+          <div class="a-group"><label class="a-label">Commission</label><input class="a-input" id="af-comm" placeholder="Up to 75%"/></div>
+          <div class="a-group"><label class="a-label">Icon (emoji)</label><input class="a-input" id="af-icon" placeholder="💹"/></div>
+        </div>
+        <div class="a-group"><label class="a-label">Your Affiliate Link *</label><input class="a-input" id="af-link" placeholder="https://..."/></div>
+        <button class="a-btn" id="af-save-btn" onclick="addAffiliate()">+ Add Affiliate</button>
+        <div class="a-divider"></div>
+        <div class="a-stitle">Your Affiliates (<span id="aff-count">0</span>)</div>
+        <div class="items-list" id="aff-items"></div>
+      </div>
+
+      <!-- NEWSLETTER -->
+      <div class="admin-section" id="tab-newsletter">
+        <div class="a-tip">📰 Add your Substack newsletter issues. They appear in the newsletter section instantly.</div>
+        <div class="a-stitle">Add Newsletter Issue</div>
+        <div class="a-row">
+          <div class="a-group"><label class="a-label">Issue Number *</label><input class="a-input" id="nl-num" placeholder="2"/></div>
+          <div class="a-group"><label class="a-label">Tags (comma separated)</label><input class="a-input" id="nl-tags" placeholder="AI, Tech, Earn Online"/></div>
+        </div>
+        <div class="a-group"><label class="a-label">Issue Title *</label><input class="a-input" id="nl-title" placeholder="Issue title..."/></div>
+        <div class="a-group"><label class="a-label">Description *</label><textarea class="a-input" id="nl-desc" placeholder="What is this issue about?"></textarea></div>
+        <div class="a-group"><label class="a-label">Substack Issue Link *</label><input class="a-input" id="nl-link" placeholder="https://sadamcoder.substack.com/p/..."/></div>
+        <button class="a-btn" id="nl-save-btn" onclick="addNewsletter()">+ Add Issue</button>
+        <div class="a-divider"></div>
+        <div class="a-stitle">Your Issues (<span id="nl-count">0</span>)</div>
+        <div class="items-list" id="nl-items"></div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div class="admin-section" id="tab-messages">
+        <div class="a-tip">✉️ Contact form messages from your visitors appear here. All messages are saved in your Supabase database.</div>
+        <div class="a-stitle">Received Messages (<span id="msg-count">0</span>)</div>
+        <div class="items-list" id="msg-items"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">Bussi<span>nes</span></a>
+    <ul class="nav-links">
+      <li><a href="#blog">Blog</a></li>
+      <li><a href="#videos">Videos</a></li>
+      <li><a href="#ebooks">eBooks</a></li>
+      <li><a href="#affiliate">Affiliate</a></li>
+      <li><a href="#newsletter">Newsletter</a></li>
+      <li><a href="#platforms">Platforms</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="lang-btn active" onclick="setLang('en',event)">EN</button>
+      <button class="lang-btn" onclick="setLang('ur',event)">اردو</button>
+      <a href="https://sadamcoder.substack.com/" target="_blank" class="nav-cta">Subscribe Free</a>
+      <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="mob-menu" id="mobMenu">
+  <a href="#blog" onclick="closeMob()">📝 Blog</a>
+  <a href="#videos" onclick="closeMob()">🎥 Videos</a>
+  <a href="#ebooks" onclick="closeMob()">📚 eBooks</a>
+  <a href="#affiliate" onclick="closeMob()">🔗 Affiliate</a>
+  <a href="#newsletter" onclick="closeMob()">📰 Newsletter</a>
+  <a href="#platforms" onclick="closeMob()">🌐 Platforms</a>
+  <a href="#about" onclick="closeMob()">👥 About</a>
+  <a href="#contact" onclick="closeMob()">📩 Contact</a>
+</div>
+
+<!-- TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-track">
+    <span class="t-item">🤖 <strong>AI:</strong> Artificial intelligence news &amp; tools</span>
+    <span class="t-item">💻 <strong>Tech:</strong> Top technology trends this week</span>
+    <span class="t-item">💰 <strong>Earn Online:</strong> Real methods to make money online</span>
+    <span class="t-item">📰 <strong>Newsletter:</strong> Issue #1 is live on Substack!</span>
+    <span class="t-item">🌍 <strong>Languages:</strong> English &amp; Urdu — more coming soon</span>
+    <span class="t-item">📚 <strong>eBooks:</strong> Coming soon on Gumroad</span>
+    <span class="t-item">🤖 <strong>AI:</strong> Artificial intelligence news &amp; tools</span>
+    <span class="t-item">💻 <strong>Tech:</strong> Top technology trends this week</span>
+    <span class="t-item">💰 <strong>Earn Online:</strong> Real methods to make money online</span>
+    <span class="t-item">📰 <strong>Newsletter:</strong> Issue #1 is live on Substack!</span>
+    <span class="t-item">🌍 <strong>Languages:</strong> English &amp; Urdu — more coming soon</span>
+    <span class="t-item">📚 <strong>eBooks:</strong> Coming soon on Gumroad</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-canvas" id="heroCanvas"></div>
+  <div class="hero-wrap">
+    <div>
+      <div class="badge en">🚀 Your Gateway to AI, Tech &amp; Online Earning</div>
+      <div class="badge ur">🚀 AI، ٹیکنالوجی اور آن لائن کمائی کا پلیٹ فارم</div>
+      <h1 class="en">Learn <span class="g">AI &amp; Tech.</span><br>Earn Online.</h1>
+      <h1 class="ur">سیکھیں <span class="g">AI اور ٹیک۔</span><br>آن لائن کمائیں۔</h1>
+      <p class="hero-p en">Free blogs, tutorials and videos on <strong>Artificial Intelligence, Technology</strong> and <strong>Online Earning</strong> — in English &amp; Urdu. Real skills. Real income.</p>
+      <p class="hero-p ur">مفت بلاگز، ٹیوٹوریلز اور ویڈیوز <strong>AI، ٹیکنالوجی</strong> اور <strong>آن لائن کمائی</strong> پر — انگریزی اور اردو میں۔</p>
+      <div class="btns">
+        <a href="https://sadamcoder.substack.com/" target="_blank" class="btn-g en">📰 Subscribe Newsletter</a>
+        <a href="https://sadamcoder.substack.com/" target="_blank" class="btn-g ur">📰 نیوزلیٹر جوائن کریں</a>
+        <a href="#about" class="btn-o en">Learn More →</a>
+        <a href="#about" class="btn-o ur">مزید جانیں ←</a>
+      </div>
+      <div class="stats">
+        <div><div class="stat-n">3</div><div class="stat-l en">Core Topics</div><div class="stat-l ur">موضوعات</div></div>
+        <div><div class="stat-n">2</div><div class="stat-l en">Languages</div><div class="stat-l ur">زبانیں</div></div>
+        <div><div class="stat-n">Free</div><div class="stat-l en">Always</div><div class="stat-l ur">ہمیشہ مفت</div></div>
+      </div>
+    </div>
+    <div class="info-box">
+      <div class="ib-tag">What We Cover</div>
+      <div class="ib-title">AI, Technology &amp; Online Earning</div>
+      <div class="ib-desc">Everything you need to learn real skills and build real income — completely free.</div>
+      <div class="ib-grid">
+        <div class="ib-mini"><div class="ib-mini-i">🤖</div><div class="ib-mini-t">AI Tutorials</div><div class="ib-mini-d">Latest tools explained simply</div></div>
+        <div class="ib-mini"><div class="ib-mini-i">💰</div><div class="ib-mini-t">Earn Online</div><div class="ib-mini-d">Proven methods from anywhere</div></div>
+        <div class="ib-mini"><div class="ib-mini-i">💻</div><div class="ib-mini-t">Tech News</div><div class="ib-mini-d">Weekly technology updates</div></div>
+        <div class="ib-mini"><div class="ib-mini-i">📚</div><div class="ib-mini-t">eBooks</div><div class="ib-mini-d">Premium guides coming soon</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- BLOG -->
+<section id="blog" class="alt">
+  <div class="si">
+    <div class="fade-up">
+      <div class="stag">Free Articles &amp; Blog</div>
+      <h2 class="stitle">Learn from Our <em>Latest Articles</em></h2>
+      <p class="ssub">Free content on AI, Technology and Online Earning — in English and Urdu.</p>
+    </div>
+    <div class="fade-up">
+      <div class="cs-banner" id="blog-cs">
+        <div class="cs-icon">📝</div>
+        <div class="cs-title">Articles &amp; Blog — Coming Soon</div>
+        <div class="cs-desc">First articles are being written. Subscribe to the newsletter to get notified.</div>
+        <a href="https://sadamcoder.substack.com/" target="_blank" class="cs-btn">📰 Subscribe to Get Notified</a>
+      </div>
+      <div class="content-grid" id="blog-grid" style="display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- VIDEOS -->
+<section id="videos">
+  <div class="si">
+    <div class="fade-up" style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:.6rem;">
+      <div>
+        <div class="stag">Video Tutorials</div>
+        <h2 class="stitle" style="margin-bottom:.32rem;">Watch &amp; <em>Learn Easily</em></h2>
+        <p class="ssub" style="margin-bottom:0;">Short, clear videos on AI, tech and earning — in Urdu and English.</p>
+      </div>
+      <a href="https://www.youtube.com/@Bussinesman360" target="_blank" class="btn-g" style="flex-shrink:0;">▶ Visit YouTube</a>
+    </div>
+    <div class="fade-up">
+      <div class="cs-banner" id="video-cs">
+        <div class="cs-icon">🎬</div>
+        <div class="cs-title">Videos — Coming Soon</div>
+        <div class="cs-desc">First videos are being created. Subscribe to YouTube to get notified.</div>
+        <a href="https://www.youtube.com/@Bussinesman360" target="_blank" class="cs-btn">▶ Subscribe on YouTube</a>
+      </div>
+      <div class="content-grid" id="video-grid" style="display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- EBOOKS -->
+<section id="ebooks" class="alt">
+  <div class="si">
+    <div class="fade-up">
+      <div class="stag">Premium eBooks</div>
+      <h2 class="stitle">Our <em>eBooks</em> — Deep Dive Learning</h2>
+      <p class="ssub">Practical guides on AI, Tech and Online Earning. Instant download after purchase.</p>
+    </div>
+    <div class="fade-up">
+      <div class="cs-banner" id="ebook-cs">
+        <div class="cs-icon">📚</div>
+        <div class="cs-title">eBooks — Coming Soon</div>
+        <div class="cs-desc">First eBooks are being written. Follow our Gumroad to get notified on launch.</div>
+        <a href="https://entrepreneurial084.gumroad.com/" target="_blank" class="cs-btn">📚 Follow on Gumroad</a>
+      </div>
+      <div class="content-grid" id="ebook-grid" style="display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- AFFILIATE -->
+<section id="affiliate">
+  <div class="si">
+    <div class="fade-up">
+      <div class="stag">Affiliate Partners</div>
+      <h2 class="stitle">Trusted <em>Tools &amp; Platforms</em></h2>
+      <p class="ssub">Platforms and tools we recommend — click to explore.</p>
+    </div>
+    <div class="fade-up">
+      <div class="cs-banner" id="aff-cs">
+        <div class="cs-icon">🔗</div>
+        <div class="cs-title">Affiliate Partners — Coming Soon</div>
+        <div class="cs-desc">We are registering with top affiliate platforms. Check back soon.</div>
+      </div>
+      <div class="aff-grid" id="aff-grid" style="display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- NEWSLETTER -->
+<section id="newsletter" class="alt">
+  <div class="si">
+    <div class="nl-wrap">
+      <div class="fade-up">
+        <div class="stag">Weekly Newsletter</div>
+        <h2 class="stitle">Stay Ahead with <em>Weekly Insights</em></h2>
+        <p class="ssub">Every week — the best AI news, tech updates and earning tips. Always free.</p>
+        <div class="nl-list" id="nl-list">
+          <a href="https://sadamcoder.substack.com/" target="_blank" class="nl-card feat">
+            <div class="nl-num">#1</div>
+            <div class="nl-body">
+              <h4>Issue #1 — Top AI Tools Changing How We Earn Online</h4>
+              <p>Our first issue covers the most powerful AI tools for freelancers, creators and beginners in 2025.</p>
+              <div class="nl-tags"><span class="nl-tag g">Featured</span><span class="nl-tag">AI</span><span class="nl-tag">Earn Online</span></div>
+            </div>
+          </a>
+        </div>
+      </div>
+      <div class="fade-up">
+        <div class="sub-card">
+          <div class="sub-h">📬 Subscribe — It's Free</div>
+          <div class="sub-d">Join our growing community getting weekly AI, Tech and Earning tips. No spam. Ever.</div>
+          <a href="https://sadamcoder.substack.com/" target="_blank" class="sub-btn">Subscribe on Substack — Free</a>
+          <div class="perks">
+            <div class="perk">Weekly AI &amp; Tech news digest</div>
+            <div class="perk">Online earning tips &amp; strategies</div>
+            <div class="perk">Exclusive eBook launch discounts</div>
+            <div class="perk">Unsubscribe anytime — no questions</div>
+          </div>
+          <a href="https://sadamcoder.substack.com/" target="_blank" class="sub-stk">Read on Substack →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PLATFORMS -->
+<section id="platforms">
+  <div class="si">
+    <div class="fade-up" style="text-align:center;margin-bottom:1.8rem;">
+      <div class="stag" style="display:flex;justify-content:center;">Our Platforms</div>
+      <h2 class="stitle" style="text-align:center;">Find Us <em>Here</em></h2>
+    </div>
+    <div class="plat-grid fade-up">
+      <a href="https://sadamcoder.substack.com/" target="_blank" class="plat"><div class="plat-i">📰</div><div class="plat-n">Substack</div><div class="plat-d">Weekly Newsletter</div></a>
+      <a href="https://entrepreneurial084.gumroad.com/" target="_blank" class="plat"><div class="plat-i">📚</div><div class="plat-n">Gumroad</div><div class="plat-d">Our eBook Store</div></a>
+      <a href="https://www.youtube.com/@Bussinesman360" target="_blank" class="plat"><div class="plat-i">▶️</div><div class="plat-n">YouTube</div><div class="plat-d">Video Tutorials</div></a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about" class="alt">
+  <div class="si">
+    <div class="about-wrap fade-up">
+      <div class="about-text">
+        <div class="stag">About Bussines</div>
+        <h2 class="stitle">We Teach You to <em>Earn Online</em> the Smart Way</h2>
+        <p class="en">Bussines is a free teaching platform focused on <strong>Artificial Intelligence, Technology and Online Earning</strong>. Our mission is to give everyone real knowledge that creates real income — no matter where they live.</p>
+        <p class="ur">بسینس ایک مفت تعلیمی پلیٹ فارم ہے جو <strong>AI، ٹیکنالوجی اور آن لائن کمائی</strong> پر توجہ دیتا ہے۔</p>
+        <p class="en">We publish <strong>blogs, videos, newsletters and eBooks</strong> in multiple languages. Whether you are in Pakistan or anywhere in the world — this platform is for you.</p>
+        <div class="lpills">
+          <span class="lpill">🇬🇧 English</span>
+          <span class="lpill">🇵🇰 اردو</span>
+          <span class="lpill">🇸🇦 العربية — Soon</span>
+          <span class="lpill">🇮🇳 हिंदी — Soon</span>
+        </div>
+      </div>
+      <div class="feats">
+        <div class="feat"><div class="feat-i fi-g">📝</div><div class="feat-t"><h4>Free Blogs &amp; Articles</h4><p>Actionable content on AI, Tech and Earning — always free.</p></div></div>
+        <div class="feat"><div class="feat-i fi-b">🎥</div><div class="feat-t"><h4>Video Tutorials</h4><p>Easy video guides in Urdu and English for visual learners.</p></div></div>
+        <div class="feat"><div class="feat-i fi-gr">📰</div><div class="feat-t"><h4>Weekly Newsletter</h4><p>Best AI and tech news delivered every week — free forever.</p></div></div>
+        <div class="feat"><div class="feat-i fi-r">📚</div><div class="feat-t"><h4>Premium eBooks</h4><p>Deep dive guides for those who want to go further and earn more.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="si">
+    <div class="contact-wrap fade-up">
+      <div class="ci-text">
+        <div class="stag">Contact Us</div>
+        <h2 class="stitle">Get in <em>Touch</em></h2>
+        <p>Have a question, want to collaborate, or need a custom writing project? We would love to hear from you.</p>
+        <div class="ci-list">
+          <div class="ci-item"><div class="ci-icon">📧</div>sadamdeveloper96@gmail.com</div>
+          <div class="ci-item"><div class="ci-icon">📰</div>sadamcoder.substack.com</div>
+          <div class="ci-item"><div class="ci-icon">▶️</div>youtube.com/@Bussinesman360</div>
+          <div class="ci-item"><div class="ci-icon">📚</div>entrepreneurial084.gumroad.com</div>
+        </div>
+      </div>
+      <div class="cform">
+        <div class="fg-f"><label class="fl">Your Name</label><input class="fi" id="c-name" placeholder="Your name"/></div>
+        <div class="fg-f"><label class="fl">Email Address</label><input class="fi" id="c-email" type="email" placeholder="Your email"/></div>
+        <div class="fg-f"><label class="fl">Subject</label><input class="fi" id="c-subject" placeholder="What is this about?"/></div>
+        <div class="fg-f"><label class="fl">Message</label><textarea class="fi" id="c-message" placeholder="Write your message here..."></textarea></div>
+        <button class="fsub" id="c-send-btn" onclick="sendMessage()">Send Message →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="fg-grid">
+      <div class="f-brand">
+        <a href="#" class="f-logo">Bussines</a>
+        <p>Free platform for AI, Technology and Online Earning. Teaching real skills that create real income — in English and Urdu.</p>
+      </div>
+      <div class="f-col"><h4>Content</h4><ul><li><a href="#blog">Blog &amp; Articles</a></li><li><a href="#videos">Video Tutorials</a></li><li><a href="#newsletter">Newsletter</a></li></ul></div>
+      <div class="f-col"><h4>Products</h4><ul><li><a href="#ebooks">eBooks</a></li><li><a href="https://entrepreneurial084.gumroad.com/" target="_blank">Gumroad Store</a></li><li><a href="https://sadamcoder.substack.com/" target="_blank">Substack</a></li></ul></div>
+      <div class="f-col"><h4>Company</h4><ul><li><a href="#about">About Us</a></li><li><a href="#contact">Contact</a></li><li><a href="mailto:sadamdeveloper96@gmail.com">Email Us</a></li></ul></div>
+    </div>
+    <div class="f-bottom">
+      <p>© 2025 Bussines. All rights reserved.</p>
+      <div class="socials">
+        <a class="soc" href="https://sadamcoder.substack.com/" target="_blank">📰</a>
+        <a class="soc" href="https://www.youtube.com/@Bussinesman360" target="_blank">▶</a>
+        <a class="soc" href="https://entrepreneurial084.gumroad.com/" target="_blank">📚</a>
+        <a class="soc" href="mailto:sadamdeveloper96@gmail.com">✉</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="notif" id="notif"><span id="notifTxt">Done!</span></div>
+
+<script>
+/* ══════════════════════════════════════
+   SUPABASE SETUP
+══════════════════════════════════════ */
+const SUPA_URL = 'https://wshtdpzsohuomzcijyln.supabase.co';
+const SUPA_KEY = 'sb_publishable_DZBKmu2RWXq1lWLHCcfQyQ_meoOjuVj';
+const supa = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+/* ══════════════════════════════════════
+   AUTH
+══════════════════════════════════════ */
+let isAdmin = false;
+
+async function doLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pw = document.getElementById('loginPw').value;
+  if(!email || !pw){ showNotif('❌ Enter email and password','error'); return; }
+  document.getElementById('loginErr').style.display='none';
+  document.getElementById('loginLoading').style.display='block';
+  document.getElementById('loginBtn').disabled=true;
+  const {data, error} = await supa.auth.signInWithPassword({email, password: pw});
+  document.getElementById('loginLoading').style.display='none';
+  document.getElementById('loginBtn').disabled=false;
+  if(error){
+    document.getElementById('loginErr').style.display='block';
+    return;
+  }
+  isAdmin = true;
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('adminBtn').style.display='flex';
+  document.getElementById('logoutBtn').style.display='block';
+  await loadAll();
+  showNotif('✅ Welcome back! You are logged in as admin.');
+}
+
+async function skipLogin(){
+  document.getElementById('loginScreen').style.display='none';
+  await loadAll();
+}
+
+async function doLogout(){
+  await supa.auth.signOut();
+  isAdmin = false;
+  document.getElementById('adminBtn').style.display='none';
+  document.getElementById('logoutBtn').style.display='none';
+  showNotif('👋 Logged out successfully');
+}
+
+// Check if already logged in
+async function checkSession(){
+  const {data:{session}} = await supa.auth.getSession();
+  if(session){
+    isAdmin = true;
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('adminBtn').style.display='flex';
+    document.getElementById('logoutBtn').style.display='block';
+    await loadAll();
+  }
+}
+
+/* ══════════════════════════════════════
+   ADMIN PANEL
+══════════════════════════════════════ */
+function openAdmin(){ 
+  document.getElementById('adminOverlay').classList.add('open'); 
+  loadAdminLists(); 
+}
+function closeAdmin(){ document.getElementById('adminOverlay').classList.remove('open'); }
+function showTab(name, btn){
+  document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.atab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='messages') loadMessages();
+}
+
+/* ══════════════════════════════════════
+   BLOG
+══════════════════════════════════════ */
+async function addBlog(){
+  const title=document.getElementById('b-title').value.trim();
+  const cat=document.getElementById('b-cat').value;
+  const desc=document.getElementById('b-desc').value.trim();
+  const link=document.getElementById('b-link').value.trim();
+  const read_time=document.getElementById('b-time').value.trim()||'5 min read';
+  if(!title||!desc||!link){ showNotif('❌ Fill all required fields','error'); return; }
+  setBtnLoading('b-save-btn',true);
+  const {error}=await supa.from('blogs').insert([{title,cat,description:desc,link,read_time}]);
+  setBtnLoading('b-save-btn',false);
+  if(error){ showNotif('❌ Error: '+error.message,'error'); return; }
+  ['b-title','b-desc','b-link','b-time'].forEach(id=>document.getElementById(id).value='');
+  await loadBlogs(); loadAdminLists();
+  showNotif('✅ Article added successfully!');
+}
+
+async function deleteBlog(id){
+  if(!confirm('Delete this article?')) return;
+  await supa.from('blogs').delete().eq('id',id);
+  await loadBlogs(); loadAdminLists();
+  showNotif('🗑️ Article deleted');
+}
+
+async function loadBlogs(){
+  const {data,error}=await supa.from('blogs').select('*').order('created_at',{ascending:false});
+  const grid=document.getElementById('blog-grid');
+  const cs=document.getElementById('blog-cs');
+  if(!data||data.length===0){ cs.style.display='block'; grid.style.display='none'; return; }
+  cs.style.display='none'; grid.style.display='grid';
+  const catEmoji={ai:'🤖',tech:'💻',earn:'💰'};
+  const catLabel={ai:'AI',tech:'Tech',earn:'Earn Online'};
+  grid.innerHTML=data.map(b=>`
+    <a href="${b.link}" target="_blank" class="blog-card">
+      <div class="blog-cover ${b.cat||'ai'}"><span>${catEmoji[b.cat]||'📝'}</span><div class="blog-cat-badge">${catLabel[b.cat]||'Article'}</div></div>
+      <div class="blog-body">
+        <div class="blog-title">${b.title}</div>
+        <div class="blog-desc">${b.description}</div>
+        <div class="blog-meta"><span>${b.read_time}</span><span class="read-more">Read →</span></div>
+      </div>
+    </a>`).join('');
+}
+
+/* ══════════════════════════════════════
+   VIDEOS
+══════════════════════════════════════ */
+function getYTId(url){ const m=url.match(/(?:v=|youtu\.be\/|embed\/)([^&\n?#]+)/); return m?m[1]:null; }
+
+async function addVideo(){
+  const title=document.getElementById('v-title').value.trim();
+  const link=document.getElementById('v-link').value.trim();
+  const duration=document.getElementById('v-dur').value.trim()||'';
+  const language=document.getElementById('v-lang').value.trim()||'YouTube';
+  if(!title||!link){ showNotif('❌ Fill all required fields','error'); return; }
+  setBtnLoading('v-save-btn',true);
+  const {error}=await supa.from('videos').insert([{title,link,duration,language}]);
+  setBtnLoading('v-save-btn',false);
+  if(error){ showNotif('❌ Error: '+error.message,'error'); return; }
+  ['v-title','v-link','v-dur','v-lang'].forEach(id=>document.getElementById(id).value='');
+  await loadVideos(); loadAdminLists();
+  showNotif('✅ Video added successfully!');
+}
+
+async function deleteVideo(id){
+  if(!confirm('Delete this video?')) return;
+  await supa.from('videos').delete().eq('id',id);
+  await loadVideos(); loadAdminLists();
+  showNotif('🗑️ Video deleted');
+}
+
+async function loadVideos(){
+  const {data}=await supa.from('videos').select('*').order('created_at',{ascending:false});
+  const grid=document.getElementById('video-grid');
+  const cs=document.getElementById('video-cs');
+  if(!data||data.length===0){ cs.style.display='block'; grid.style.display='none'; return; }
+  cs.style.display='none'; grid.style.display='grid';
+  const tClasses=['','t2','t3'];
+  grid.innerHTML=data.map((v,i)=>{
+    const ytId=getYTId(v.link);
+    const thumb=ytId?`<img src="https://img.youtube.com/vi/${ytId}/mqdefault.jpg" onerror="this.style.display='none'"/>`:'' ;
+    return `<div class="video-card" onclick="window.open('${v.link}','_blank')">
+      <div class="video-thumb">${thumb}<div class="play-btn">▶</div>${v.duration?`<div class="vid-dur">${v.duration}</div>`:''}</div>
+      <div class="video-body"><div class="video-title">${v.title}</div><div class="video-meta">${v.language}</div></div>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════
+   EBOOKS
+══════════════════════════════════════ */
+async function addEbook(){
+  const title=document.getElementById('e-title').value.trim();
+  const desc=document.getElementById('e-desc').value.trim();
+  const price=document.getElementById('e-price').value.trim();
+  const old_price=document.getElementById('e-old').value.trim();
+  const link=document.getElementById('e-link').value.trim();
+  const icon=document.getElementById('e-icon').value.trim()||'📚';
+  if(!title||!desc||!price||!link){ showNotif('❌ Fill all required fields','error'); return; }
+  setBtnLoading('e-save-btn',true);
+  const {error}=await supa.from('ebooks').insert([{title,description:desc,price,old_price,link,icon}]);
+  setBtnLoading('e-save-btn',false);
+  if(error){ showNotif('❌ Error: '+error.message,'error'); return; }
+  ['e-title','e-desc','e-price','e-old','e-link','e-icon'].forEach(id=>document.getElementById(id).value='');
+  await loadEbooks(); loadAdminLists();
+  showNotif('✅ eBook added successfully!');
+}
+
+async function deleteEbook(id){
+  if(!confirm('Delete this eBook?')) return;
+  await supa.from('ebooks').delete().eq('id',id);
+  await loadEbooks(); loadAdminLists();
+  showNotif('🗑️ eBook deleted');
+}
+
+async function loadEbooks(){
+  const {data}=await supa.from('ebooks').select('*').order('created_at',{ascending:false});
+  const grid=document.getElementById('ebook-grid');
+  const cs=document.getElementById('ebook-cs');
+  if(!data||data.length===0){ cs.style.display='block'; grid.style.display='none'; return; }
+  cs.style.display='none'; grid.style.display='grid';
+  const ecC=['ec1','ec2','ec3','ec4'];
+  grid.innerHTML=data.map((e,i)=>`
+    <div class="ebook-card">
+      <div class="ebook-cover ${ecC[i%4]}">
+        <div class="ebook-icon">${e.icon}</div>
+        <div class="ebook-cover-title">${e.title}</div>
+        <div class="ebook-new">NEW</div>
+      </div>
+      <div class="ebook-body">
+        <div class="ebook-title">${e.title}</div>
+        <div class="ebook-desc">${e.description}</div>
+        <div class="ebook-footer">
+          <div><span class="ebook-price">${e.price}</span>${e.old_price?`<span class="ebook-old">${e.old_price}</span>`:''}</div>
+          <a href="${e.link}" target="_blank" class="buy-btn">Buy Now →</a>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════
+   AFFILIATES
+══════════════════════════════════════ */
+async function addAffiliate(){
+  const name=document.getElementById('af-name').value.trim();
+  const cat=document.getElementById('af-cat').value.trim()||'Platform';
+  const desc=document.getElementById('af-desc').value.trim();
+  const commission=document.getElementById('af-comm').value.trim()||'Commission';
+  const icon=document.getElementById('af-icon').value.trim()||'🔗';
+  const link=document.getElementById('af-link').value.trim();
+  if(!name||!desc||!link){ showNotif('❌ Fill all required fields','error'); return; }
+  setBtnLoading('af-save-btn',true);
+  const {error}=await supa.from('affiliates').insert([{name,category:cat,description:desc,commission,icon,link}]);
+  setBtnLoading('af-save-btn',false);
+  if(error){ showNotif('❌ Error: '+error.message,'error'); return; }
+  ['af-name','af-cat','af-desc','af-comm','af-icon','af-link'].forEach(id=>document.getElementById(id).value='');
+  await loadAffiliates(); loadAdminLists();
+  showNotif('✅ Affiliate added successfully!');
+}
+
+async function deleteAffiliate(id){
+  if(!confirm('Delete this affiliate?')) return;
+  await supa.from('affiliates').delete().eq('id',id);
+  await loadAffiliates(); loadAdminLists();
+  showNotif('🗑️ Affiliate deleted');
+}
+
+async function loadAffiliates(){
+  const {data}=await supa.from('affiliates').select('*').order('created_at',{ascending:false});
+  const grid=document.getElementById('aff-grid');
+  const cs=document.getElementById('aff-cs');
+  if(!data||data.length===0){ cs.style.display='block'; grid.style.display='none'; return; }
+  cs.style.display='none'; grid.style.display='grid';
+  grid.innerHTML=data.map(a=>`
+    <div class="aff-card">
+      <div class="aff-head"><div class="aff-logo">${a.icon}</div><div><div class="aff-name">${a.name}</div><div class="aff-cat">${a.category}</div></div></div>
+      <div class="aff-desc">${a.description}</div>
+      <div class="aff-foot"><div class="commission">${a.commission}</div><a href="${a.link}" target="_blank" class="aff-link">Visit →</a></div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════
+   NEWSLETTERS
+══════════════════════════════════════ */
+async function addNewsletter(){
+  const issue_number=document.getElementById('nl-num').value.trim();
+  const title=document.getElementById('nl-title').value.trim();
+  const desc=document.getElementById('nl-desc').value.trim();
+  const link=document.getElementById('nl-link').value.trim();
+  const tags=document.getElementById('nl-tags').value.trim();
+  if(!issue_number||!title||!desc||!link){ showNotif('❌ Fill all required fields','error'); return; }
+  setBtnLoading('nl-save-btn',true);
+  const {error}=await supa.from('newsletters').insert([{issue_number:parseInt(issue_number),title,description:desc,link,tags}]);
+  setBtnLoading('nl-save-btn',false);
+  if(error){ showNotif('❌ Error: '+error.message,'error'); return; }
+  ['nl-num','nl-title','nl-desc','nl-link','nl-tags'].forEach(id=>document.getElementById(id).value='');
+  await loadNewsletters(); loadAdminLists();
+  showNotif('✅ Newsletter issue added!');
+}
+
+async function deleteNewsletter(id){
+  if(!confirm('Delete this issue?')) return;
+  await supa.from('newsletters').delete().eq('id',id);
+  await loadNewsletters(); loadAdminLists();
+  showNotif('🗑️ Issue deleted');
+}
+
+async function loadNewsletters(){
+  const {data}=await supa.from('newsletters').select('*').order('issue_number',{ascending:false});
+  const list=document.getElementById('nl-list');
+  const base=`<a href="https://sadamcoder.substack.com/" target="_blank" class="nl-card feat">
+    <div class="nl-num">#1</div>
+    <div class="nl-body">
+      <h4>Issue #1 — Top AI Tools Changing How We Earn Online</h4>
+      <p>Our first issue covers the most powerful AI tools for freelancers, creators and beginners in 2025.</p>
+      <div class="nl-tags"><span class="nl-tag g">Featured</span><span class="nl-tag">AI</span><span class="nl-tag">Earn Online</span></div>
+    </div>
+  </a>`;
+  const extra=data?data.map(n=>`
+    <a href="${n.link}" target="_blank" class="nl-card">
+      <div class="nl-num">#${n.issue_number}</div>
+      <div class="nl-body">
+        <h4>Issue #${n.issue_number} — ${n.title}</h4>
+        <p>${n.description}</p>
+        <div class="nl-tags">${n.tags?n.tags.split(',').map(t=>`<span class="nl-tag">${t.trim()}</span>`).join(''):''}</div>
+      </div>
+    </a>`).join(''):'';
+  list.innerHTML=base+extra;
+}
+
+/* ══════════════════════════════════════
+   CONTACT FORM
+══════════════════════════════════════ */
+async function sendMessage(){
+  const name=document.getElementById('c-name').value.trim();
+  const email=document.getElementById('c-email').value.trim();
+  const subject=document.getElementById('c-subject').value.trim();
+  const message=document.getElementById('c-message').value.trim();
+  if(!name||!email||!message){ showNotif('❌ Please fill name, email and message','error'); return; }
+  setBtnLoading('c-send-btn',true,'Sending...');
+  const {error}=await supa.from('messages').insert([{name,email,subject,message}]);
+  setBtnLoading('c-send-btn',false,'Send Message →');
+  if(error){ showNotif('❌ Error sending message','error'); return; }
+  ['c-name','c-email','c-subject','c-message'].forEach(id=>document.getElementById(id).value='');
+  showNotif('✅ Message sent! We will reply within 24 hours.');
+}
+
+async function loadMessages(){
+  if(!isAdmin) return;
+  const {data}=await supa.from('messages').select('*').order('created_at',{ascending:false});
+  const list=document.getElementById('msg-items');
+  document.getElementById('msg-count').textContent=data?data.length:0;
+  if(!data||data.length===0){ list.innerHTML='<div class="empty-msg">No messages yet.</div>'; return; }
+  list.innerHTML=data.map(m=>`
+    <div class="item-row" style="flex-direction:column;align-items:flex-start;gap:.4rem;">
+      <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
+        <div class="item-title">${m.name} — ${m.email}</div>
+        <div style="font-size:.7rem;color:var(--muted2);">${new Date(m.created_at).toLocaleDateString()}</div>
+      </div>
+      ${m.subject?`<div class="item-sub"><strong>Subject:</strong> ${m.subject}</div>`:''}
+      <div style="font-size:.78rem;color:var(--muted);line-height:1.5;">${m.message}</div>
+    </div>`).join('');
+}
+
+/* ══════════════════════════════════════
+   ADMIN LIST RENDER
+══════════════════════════════════════ */
+async function loadAdminLists(){
+  const catLabel={ai:'AI',tech:'Tech',earn:'Earn Online'};
+  const blogs=await supa.from('blogs').select('*').order('created_at',{ascending:false});
+  const bData=blogs.data||[];
+  document.getElementById('blog-count').textContent=bData.length;
+  document.getElementById('blog-items').innerHTML=bData.length?bData.map(b=>`
+    <div class="item-row"><div class="item-info"><div class="item-title">${b.title}</div><div class="item-sub">${catLabel[b.cat]||'Article'} • ${b.read_time}</div></div><button class="del-btn" onclick="deleteBlog('${b.id}')">Delete</button></div>`).join(''):'<div class="empty-msg">No articles yet.</div>';
+
+  const videos=await supa.from('videos').select('*').order('created_at',{ascending:false});
+  const vData=videos.data||[];
+  document.getElementById('video-count').textContent=vData.length;
+  document.getElementById('video-items').innerHTML=vData.length?vData.map(v=>`
+    <div class="item-row"><div class="item-info"><div class="item-title">${v.title}</div><div class="item-sub">${v.language}${v.duration?' • '+v.duration:''}</div></div><button class="del-btn" onclick="deleteVideo('${v.id}')">Delete</button></div>`).join(''):'<div class="empty-msg">No videos yet.</div>';
+
+  const ebooks=await supa.from('ebooks').select('*').order('created_at',{ascending:false});
+  const eData=ebooks.data||[];
+  document.getElementById('ebook-count').textContent=eData.length;
+  document.getElementById('ebook-items').innerHTML=eData.length?eData.map(e=>`
+    <div class="item-row"><div class="item-info"><div class="item-title">${e.icon} ${e.title}</div><div class="item-sub">${e.price}${e.old_price?' (was '+e.old_price+')':''}</div></div><button class="del-btn" onclick="deleteEbook('${e.id}')">Delete</button></div>`).join(''):'<div class="empty-msg">No eBooks yet.</div>';
+
+  const affs=await supa.from('affiliates').select('*').order('created_at',{ascending:false});
+  const aData=affs.data||[];
+  document.getElementById('aff-count').textContent=aData.length;
+  document.getElementById('aff-items').innerHTML=aData.length?aData.map(a=>`
+    <div class="item-row"><div class="item-info"><div class="item-title">${a.icon} ${a.name}</div><div class="item-sub">${a.category} • ${a.commission}</div></div><button class="del-btn" onclick="deleteAffiliate('${a.id}')">Delete</button></div>`).join(''):'<div class="empty-msg">No affiliates yet.</div>';
+
+  const nls=await supa.from('newsletters').select('*').order('issue_number',{ascending:false});
+  const nData=nls.data||[];
+  document.getElementById('nl-count').textContent=nData.length;
+  document.getElementById('nl-items').innerHTML=nData.length?nData.map(n=>`
+    <div class="item-row"><div class="item-info"><div class="item-title">Issue #${n.issue_number} — ${n.title}</div><div class="item-sub">${n.tags||''}</div></div><button class="del-btn" onclick="deleteNewsletter('${n.id}')">Delete</button></div>`).join(''):'<div class="empty-msg">No extra issues yet.</div>';
+}
+
+/* ══════════════════════════════════════
+   LOAD ALL CONTENT
+══════════════════════════════════════ */
+async function loadAll(){
+  await Promise.all([loadBlogs(),loadVideos(),loadEbooks(),loadAffiliates(),loadNewsletters()]);
+}
+
+/* ══════════════════════════════════════
+   HELPER
+══════════════════════════════════════ */
+function setBtnLoading(id, loading, text=''){
+  const btn=document.getElementById(id);
+  if(!btn) return;
+  btn.disabled=loading;
+  if(loading){ btn.innerHTML='<span class="loading-spinner"></span> Saving...'; }
+  else { btn.innerHTML=text||btn.innerHTML.replace(/<span.*<\/span>\s*/,''); }
+}
+
+/* ══════════════════════════════════════
+   BACKGROUND SHAPES
+══════════════════════════════════════ */
+const shapes=[
+  `<svg width="220" height="220" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg"><circle cx="110" cy="110" r="58" stroke="#B8760A" stroke-width="1.8" fill="none"/><circle cx="110" cy="110" r="34" stroke="#B8760A" stroke-width="1.2" stroke-dasharray="6 4" fill="none"/><circle cx="110" cy="52" r="9" fill="#B8760A"/><circle cx="110" cy="168" r="9" fill="#B8760A"/><circle cx="52" cy="110" r="9" fill="#B8760A"/><circle cx="168" cy="110" r="9" fill="#B8760A"/><circle cx="68" cy="68" r="7" fill="#D4920C"/><circle cx="152" cy="68" r="7" fill="#D4920C"/><circle cx="68" cy="152" r="7" fill="#D4920C"/><circle cx="152" cy="152" r="7" fill="#D4920C"/><line x1="110" y1="52" x2="68" y2="68" stroke="#B8760A" stroke-width="1.4"/><line x1="110" y1="52" x2="152" y2="68" stroke="#B8760A" stroke-width="1.4"/><line x1="52" y1="110" x2="68" y2="68" stroke="#B8760A" stroke-width="1.4"/><line x1="52" y1="110" x2="68" y2="152" stroke="#B8760A" stroke-width="1.4"/><line x1="168" y1="110" x2="152" y2="68" stroke="#B8760A" stroke-width="1.4"/><line x1="168" y1="110" x2="152" y2="152" stroke="#B8760A" stroke-width="1.4"/><line x1="110" y1="168" x2="68" y2="152" stroke="#B8760A" stroke-width="1.4"/><line x1="110" y1="168" x2="152" y2="152" stroke="#B8760A" stroke-width="1.4"/><circle cx="110" cy="110" r="6" fill="#B8760A"/></svg>`,
+  `<svg width="210" height="192" viewBox="0 0 210 192" xmlns="http://www.w3.org/2000/svg"><line x1="26" y1="18" x2="26" y2="166" stroke="#B8760A" stroke-width="2"/><line x1="26" y1="166" x2="196" y2="166" stroke="#B8760A" stroke-width="2"/><polyline points="38,152 70,128 102,96 134,64 166,36 193,18" stroke="#B8760A" stroke-width="2.5" fill="none"/><polygon points="193,18 186,30 200,30" fill="#B8760A"/><circle cx="38" cy="152" r="4.5" fill="#B8760A"/><circle cx="70" cy="128" r="4.5" fill="#B8760A"/><circle cx="102" cy="96" r="4.5" fill="#B8760A"/><circle cx="134" cy="64" r="4.5" fill="#B8760A"/><circle cx="166" cy="36" r="4.5" fill="#B8760A"/></svg>`,
+  `<svg width="212" height="183" viewBox="0 0 212 183" xmlns="http://www.w3.org/2000/svg"><rect x="13" y="13" width="186" height="157" rx="12" stroke="#B8760A" stroke-width="1.8" fill="none"/><rect x="13" y="13" width="186" height="34" rx="12" fill="#B8760A" opacity="0.07"/><circle cx="34" cy="30" r="5" fill="#B8760A" opacity="0.5"/><circle cx="52" cy="30" r="5" fill="#D4920C" opacity="0.5"/><circle cx="70" cy="30" r="5" fill="#8A5808" opacity="0.5"/><text x="31" y="78" font-size="12" fill="#B8760A" opacity="0.7" font-family="monospace">&lt;AI /&gt;</text><text x="31" y="99" font-size="12" fill="#8A5808" opacity="0.6" font-family="monospace">earn();</text><text x="31" y="120" font-size="12" fill="#B8760A" opacity="0.5" font-family="monospace">tech.grow()</text><text x="31" y="141" font-size="12" fill="#D4920C" opacity="0.4" font-family="monospace">success++</text></svg>`,
+  `<svg width="203" height="203" viewBox="0 0 203 203" xmlns="http://www.w3.org/2000/svg"><circle cx="101" cy="101" r="75" stroke="#B8760A" stroke-width="1.8" fill="none"/><ellipse cx="101" cy="101" rx="33" ry="75" stroke="#B8760A" stroke-width="1.3" fill="none"/><ellipse cx="101" cy="101" rx="75" ry="23" stroke="#B8760A" stroke-width="1.3" fill="none"/><line x1="26" y1="101" x2="176" y2="101" stroke="#B8760A" stroke-width="1" stroke-dasharray="4 3" opacity="0.36"/><line x1="101" y1="26" x2="101" y2="176" stroke="#B8760A" stroke-width="1" stroke-dasharray="4 3" opacity="0.36"/><circle cx="101" cy="101" r="5" fill="#B8760A"/></svg>`,
+  `<svg width="172" height="212" viewBox="0 0 172 212" xmlns="http://www.w3.org/2000/svg"><circle cx="86" cy="82" r="50" stroke="#B8760A" stroke-width="1.8" fill="none"/><line x1="67" y1="134" x2="105" y2="134" stroke="#B8760A" stroke-width="2"/><line x1="71" y1="148" x2="101" y2="148" stroke="#B8760A" stroke-width="2"/><line x1="77" y1="162" x2="95" y2="162" stroke="#B8760A" stroke-width="2"/><line x1="86" y1="29" x2="86" y2="14" stroke="#B8760A" stroke-width="1.8"/><line x1="133" y1="52" x2="145" y2="41" stroke="#B8760A" stroke-width="1.8"/><line x1="39" y1="52" x2="27" y2="41" stroke="#B8760A" stroke-width="1.8"/><line x1="148" y1="82" x2="162" y2="82" stroke="#B8760A" stroke-width="1.8"/><line x1="24" y1="82" x2="10" y2="82" stroke="#B8760A" stroke-width="1.8"/><circle cx="86" cy="82" r="16" fill="#B8760A" opacity="0.1"/><circle cx="86" cy="82" r="5" fill="#B8760A" opacity="0.45"/></svg>`,
+  `<svg width="203" height="183" viewBox="0 0 203 183" xmlns="http://www.w3.org/2000/svg"><rect x="15" y="64" width="173" height="103" rx="12" stroke="#B8760A" stroke-width="1.8" fill="none"/><circle cx="101" cy="115" r="19" stroke="#B8760A" stroke-width="1.8" fill="none"/><text x="94" y="122" font-size="19" fill="#B8760A" font-weight="bold" font-family="sans-serif">$</text><path d="M58 64 L58 45 Q58 28 76 28 L126 28 Q144 28 144 45 L144 64" stroke="#B8760A" stroke-width="1.8" fill="none"/><circle cx="35" cy="115" r="6" fill="#D4920C" opacity="0.5"/><circle cx="168" cy="115" r="6" fill="#D4920C" opacity="0.5"/></svg>`
+];
+const pos=[{top:'6%',left:'2%'},{top:'6%',right:'2%'},{top:'44%',left:'0%'},{top:'44%',right:'0%'},{bottom:'6%',left:'2%'},{bottom:'6%',right:'2%'}];
+const canvas=document.getElementById('heroCanvas');
+const shapeEls=shapes.map((s,i)=>{ const d=document.createElement('div'); d.className='bg-shape'; d.innerHTML=s; Object.assign(d.style,{position:'absolute',...pos[i%pos.length]}); canvas.appendChild(d); return d; });
+let cur=0;
+function rotateBg(){ shapeEls.forEach(e=>e.classList.remove('on')); [0,1,2].forEach(o=>shapeEls[(cur+o)%shapeEls.length].classList.add('on')); cur=(cur+1)%shapeEls.length; }
+rotateBg(); setInterval(rotateBg,4000);
+
+/* ══════════════════════════════════════
+   SCROLL ANIMATIONS
+══════════════════════════════════════ */
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on');});},{threshold:.1});
+document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));
+
+/* ══════════════════════════════════════
+   NOTIFICATION
+══════════════════════════════════════ */
+function showNotif(msg, type='success'){
+  const n=document.getElementById('notif');
+  document.getElementById('notifTxt').textContent=msg;
+  n.className='notif'+(type==='error'?' error':'');
+  n.classList.add('show');
+  setTimeout(()=>n.classList.remove('show'),3500);
+}
+
+/* ══════════════════════════════════════
+   LANGUAGE / MENU
+══════════════════════════════════════ */
+function setLang(lang,e){ document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active')); e.target.classList.add('active'); document.body.classList.toggle('urdu',lang==='ur'); }
+function toggleMenu(){ document.getElementById('mobMenu').classList.toggle('open'); }
+function closeMob(){ document.getElementById('mobMenu').classList.remove('open'); }
+document.addEventListener('click',e=>{ if(!e.target.closest('nav')&&!e.target.closest('#mobMenu'))closeMob(); });
+
+/* ══════════════════════════════════════
+   INIT
+══════════════════════════════════════ */
+checkSession();
+</script>
+</body>
+</html>
